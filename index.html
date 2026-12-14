@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="claude:search" content="Công cụ nhập và phân loại sức khỏe (KSK) theo Quyết định 1613/BYT với giao diện y khoa tươi sáng: thể lực, BMI, tuần hoàn, mắt, răng hàm mặt, tai mũi họng, ngoại khoa, ghi chú ICD. Có thanh tra cứu mã ICD-10 liên kết tìm trên Google, xuất danh sách ra Excel và PDF.">
+    <title>Hệ thống Phân loại KSK - QĐ 1613/BYT</title>
+    <style>
+        :root { --primary:#0e7490; --primary2:#06b6d4; --bg-color:#ffffff; --card-bg:#ffffff; --text-main:#0f2a35; --text-muted:#52707c; --border:#a5dbe8; --soft:#f0fbfd; --soft2:#d3eef5; --accent:#10b981;
+            --t1:#16a34a; --t2:#0284c7; --t3:#d97706; --t4:#dc2626; --t5:#7f1d1d; }
+        @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--primary:#22d3ee;--bg-color:#000000;--card-bg:#0b0f12;--text-main:#f1f5f9;--text-muted:#94a3b8;--border:#3a464c;--soft:#151b1f;--soft2:#2a3338} :root:not([data-theme="light"]) body{background-image:none}}
+        :root[data-theme="dark"]{--primary:#22d3ee;--bg-color:#000000;--card-bg:#0b0f12;--text-main:#f1f5f9;--text-muted:#94a3b8;--border:#3a464c;--soft:#151b1f;--soft2:#2a3338} :root[data-theme="dark"] body{background-image:none}
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        :root { box-sizing: border-box; padding-top: env(safe-area-inset-top,0px); padding-bottom: env(safe-area-inset-bottom,0px); }
+        body { background: var(--bg-color); background-image: radial-gradient(circle at 12% 0%, rgba(6,182,212,.18), transparent 38%), radial-gradient(circle at 95% 8%, rgba(16,185,129,.16), transparent 34%); background-attachment: fixed; color: var(--text-main); padding: 18px; min-height: 100vh; }
+        .app-head { max-width: 1580px; margin: 0 auto 16px; display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 18px; background: linear-gradient(120deg, #0e7490, #06b6d4 60%, #10b981); color: #fff; box-shadow: 0 6px 18px rgba(14,116,144,.25); }
+        .app-head .cross { width: 46px; height: 46px; border-radius: 14px; background: #fff; color: #dc2626; font-size: 30px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .theme-btn { border: none; cursor: pointer; background: rgba(255,255,255,.22); color: #fff; font-weight: 800; font-size: 15px; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+        .app-head h1 { font-size: 22px; font-weight: 800; } .app-head p { font-size: 14px; opacity: .92; margin-top: 2px; }
+        .container { max-width: 1580px; margin: 0 auto; display: grid; grid-template-columns: 580px 1fr; gap: 20px; align-items: start; }
+        .section-box { background: var(--card-bg); border-radius: 18px; padding: 20px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(14,116,144,.10); border: 2px solid var(--soft2); border-top: 5px solid var(--primary2); }
+        .section-title { font-size: 17px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px dashed var(--soft2); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 11px; font-size: 20px; font-weight: 700; border: 2px solid var(--border); border-radius: 12px; outline: none; background: var(--card-bg); color: var(--text-main); }
+        input:focus, select:focus { border-color: var(--primary2); box-shadow: 0 0 0 4px rgba(6,182,212,.18); }
+        .gender-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .g-btn { padding: 11px; font-size: 18px; font-weight: 800; border: 2px solid var(--border); border-radius: 12px; background: var(--soft); color: var(--text-main); cursor: pointer; }
+        .g-btn.active { border-color: var(--primary2); background: #cffafe; color: #0e7490; }
+        .badge { padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 800; font-size: 16px; background: #64748b; display: inline-block; }
+        .note-text { font-size: 14px; color: #b45309; font-weight: 600; margin-top: 6px; }
+        .btn-main { width: 100%; padding: 15px; font-size: 20px; font-weight: 800; border: none; border-radius: 14px; cursor: pointer; background: linear-gradient(120deg, #0891b2, #10b981); color: #fff; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(8,145,178,.3); }
+        .btn-sub { width: 100%; padding: 12px; font-size: 17px; font-weight: 700; border: none; border-radius: 14px; cursor: pointer; background: var(--soft2); color: var(--text-main); }
+        .btn-x { padding: 10px 14px; color: #fff; border: none; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .table-wrap { overflow-x: auto; max-height: 46vh; border: 2px solid var(--soft2); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: var(--soft); padding: 11px; font-size: 14px; font-weight: 800; border-bottom: 2px solid var(--soft2); position: sticky; top: 0; }
+        td { padding: 11px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--soft2); }
+        .btn-medinet { padding: 10px 14px; background: #0f766e; color: #fff; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(15,118,110,.25); }
+        .btn-medinet:hover { background: #115e59; }
+        .search-bar { display: flex; gap: 8px; flex-wrap: wrap; } .search-bar input { flex: 1; min-width: 200px; font-size: 17px; border-radius: 999px; padding-left: 18px; }
+        .btn-google { display: inline-flex; align-items: center; text-decoration: none; padding: 0 20px; min-height: 46px; border: none; border-radius: 999px; background: #1a73e8; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+        .btn-clear { padding: 0 16px; border: none; border-radius: 999px; background: var(--soft2); color: var(--text-main); font-weight: 700; cursor: pointer; }
+        .hint { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+        .icd-results { max-height: 260px; overflow-y: auto; margin-top: 10px; border: 2px solid var(--soft2); border-radius: 12px; background: var(--soft); }
+        .icd-item { padding: 9px 12px; border-bottom: 1px solid var(--soft2); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card-bg); }
+        .icd-item:hover { background: var(--soft); } .icd-code { color: var(--primary); font-size: 16px; font-weight: 800; }
+        .copy-tag { font-size: 12px; background: #cffafe; color: #0e7490; padding: 3px 9px; border-radius: 6px; font-weight: 700; flex-shrink: 0; }
+        .g-link { display: block; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #1a73e8; text-decoration: none; background: var(--card-bg); }
+        #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: #0f2a35; color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; max-width: 90vw; }
+        #toast.show { opacity: 1; }
+        @media (max-width: 1150px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<header class="app-head"><div class="cross">✚</div><div><h1>Hệ thống Phân loại KSK</h1><p>Quyết định 1613/BYT · Tra cứu ICD-10 · Xuất Excel / PDF</p></div><div id="views" hidden title="Số lượt mở trang được ghi nhận từ người xem có quyền ghi dữ liệu" style="margin-left:auto;background:rgba(255,255,255,.2);padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap">👁 <b id="views-n">0</b> lượt xem</div><button type="button" id="theme-btn" class="theme-btn" onclick="toggleTheme()">🌙 Nền đen</button></header>
+<div id="toast"></div>
+<div class="container">
+    <div class="left-col">
+        <!-- KHUNG 1: HÀNH CHÍNH -->
+        <div class="section-box">
+            <div class="section-title">
+                <span>1. Thông tin hành chính</span>
+                <span id="age-alert" class="badge" style="font-size:14px;">Chờ năm sinh</span>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label>Họ và tên</label>
+                    <input type="text" id="fullname" placeholder="Nguyễn Văn A" autofocus>
+                </div>
+                <div>
+                    <label>Năm sinh</label>
+                    <input type="number" id="birthyear" placeholder="1995" oninput="calcAll()">
+                </div>
+            </div>
+            <div class="gender-row">
+                <button type="button" class="g-btn active" id="btn-nam" onclick="setGender('Nam')">👨 NAM</button>
+                <button type="button" class="g-btn" id="btn-nu" onclick="setGender('Nữ')">👩 NỮ</button>
+            </div>
+        </div>
+
+        <!-- KHUNG 2: THỂ LỰC -->
+        <div class="section-box">
+            <div class="section-title">
+                <span>2. Đánh giá Thể lực</span>
+                <span id="res-theluc" class="badge">Chờ nhập</span>
+            </div>
+            <div class="grid-3">
+                <div>
+                    <label>Chiều cao (cm)</label>
+                    <input type="number" id="height" placeholder="165" oninput="calcAll()">
+                </div>
+                <div>
+                    <label>Cân nặng (kg)</label>
+                    <input type="number" id="weight" placeholder="55" oninput="calcAll()">
+                </div>
+                <div>
+                    <label>Vòng ngực (cm)</label>
+                    <input type="number" id="chest" placeholder="83" oninput="calcAll()">
+                </div>
+            </div>
+            <div class="note-text" id="detail-theluc">Chỉ tính CC, CN, Vòng ngực (lấy mức nặng nhất).</div>
+        </div>
+
+        <!-- KHUNG 3: NỘI TIẾT - BMI -->
+        <div class="section-box">
+            <div class="section-title">
+                <span>3. Khám Nội tiết (BMI)</span>
+                <span id="res-bmi" class="badge">Chờ nhập</span>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label>Chỉ số BMI tự tính</label>
+                    <input type="text" id="bmi-val" readonly value="--.--" style="background:var(--soft);">
+                </div>
+                <div>
+                    <label>Ghi chú ICD</label>
+                    <input type="text" id="bmi-icd" readonly value="Bình thường" style="background:var(--soft); font-size:17px;">
+                </div>
+            </div>
+        </div>
+
+        <!-- KHUNG 4: TUẦN HOÀN -->
+        <div class="section-box">
+            <div class="section-title">
+                <span>4. Tuần hoàn (Mạch & Huyết áp)</span>
+                <span id="res-tuanhoan" class="badge">Chờ nhập</span>
+            </div>
+            <div class="grid-3">
+                <div>
+                    <label>HA Tối đa</label>
+                    <input type="number" id="sbp" placeholder="120" oninput="calcAll()">
+                </div>
+                <div>
+                    <label>HA Tối thiểu</label>
+                    <input type="number" id="dbp" placeholder="80" oninput="calcAll()">
+                </div>
+                <div>
+                    <label>Mạch (lần/phút)</label>
+                    <input type="number" id="pulse" placeholder="72" oninput="calcAll()">
+                </div>
+            </div>
+            <div class="note-text" id="detail-tuanhoan">Tự chia nhóm: Dưới 30t & Từ 30t trở lên (HATT >140 hoặc HATTr >90: Theo dõi I10).</div>
+        </div>
+
+        <!-- KHUNG 5: KHÁM MẮT -->
+        <div class="section-box">
+            <div class="section-title">
+                <span>5. Khám Mắt (Tổng 2 mắt)</span>
+                <span id="res-mat" class="badge">Chờ nhập</span>
+            </div>
+            <div class="grid-3">
+                <div>
+                    <label>Mắt Phải (/10)</label>
+                    <input type="number" id="eye-r" min="0" max="10" placeholder="10" oninput="calcAll()">
+                </div>
+                <div>
+                    <label>Mắt Trái (/10)</label>
+                    <input type="number" id="eye-l" min="0" max="10" placeholder="10" oninput="calcAll()">
+                </div>
+                <div>
+                    <label>Tình trạng kính</label>
+                    <select id="has-glasses" onchange="calcAll()" style="font-size:16px;">
+                        <option value="no">Không kính</option>
+                        <option value="yes">Có kính (-1 bậc, H57.2)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="note-text" id="detail-mat">Tính theo tổng thị lực 2 mắt (có kính hạ 1 bậc, xuất mã H57.2).</div>
+        </div>
+
+        <div id="kk-box"></div>
+
+        <button type="button" class="btn-main" onclick="saveRecord()">➕ LƯU VÀO DANH SÁCH</button>
+        <button type="button" class="btn-sub" onclick="resetForm()">🔄 Nhập người tiếp theo</button>
+    </div>
+
+
+
+
+
+
+
+    <!-- CỘT PHẢI: DANH SÁCH + LOGO GÓC PHẢI + LINK MEDINET + SEARCH ICD -->
+    <div class="right-col">
+        <div class="section-box">
+            <div class="section-title">
+                <span>Danh sách đã khám (<span id="total-count">0</span>)</span>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <a href="https://quanlyskcd.medinet.org.vn/account/login" target="_blank" class="btn-medinet">🏥 Quản lý SKCĐ (Medinet)</a>
+                    <button type="button" class="btn-x" style="background:#16a34a" onclick="exportExcel()">📥 Excel</button>
+                    <button type="button" class="btn-x" style="background:#dc2626" onclick="exportPDF(this)">📄 PDF</button>
+                    <button type="button" id="btn-clear" class="btn-x" style="background:#fee2e2; color:#dc2626" onclick="clearAll()">🗑️ Xóa hết</button>
+                    
+                    <!-- LOGO BÁNH RĂNG VECTOR GÓC PHẢI (Tự hiển thị, không cần file ngoài) -->
+                    <svg width="60" height="60" viewBox="0 0 100 100" style="flex-shrink:0;" title="Logo B&H">
+                        <defs>
+                            <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e5c88b"/>
+                                <stop offset="50%" stop-color="#b59454"/>
+                                <stop offset="100%" stop-color="#7c602c"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="42" fill="url(#brass)" stroke="#5c451d" stroke-width="2" stroke-dasharray="6 3"/>
+                        <circle cx="50" cy="50" r="36" fill="url(#brass)" stroke="#423012" stroke-width="2"/>
+                        <circle cx="50" cy="50" r="28" fill="#1e1e1e" stroke="#d4b475" stroke-width="2"/>
+                        <circle cx="38" cy="44" r="7" fill="none" stroke="#c8a86b" stroke-width="2" stroke-dasharray="3 2"/>
+                        <circle cx="62" cy="40" r="6" fill="none" stroke="#c8a86b" stroke-width="2" stroke-dasharray="2.5 1.5"/>
+                        <text x="50" y="57" text-anchor="middle" fill="#e2e8f0" font-family="Georgia, serif" font-weight="bold" font-size="22">B&amp;H</text>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Họ tên (Năm sinh)</th>
+                            <th>Thể lực</th>
+                            <th>BMI</th>
+                            <th>Tuần hoàn</th>
+                            <th>Mắt</th><th>RHM</th><th>TMH</th><th>Ngoại</th>
+                            <th>Chung</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TRA CỨU ICD-10 + GOOGLE -->
+        <div class="section-box">
+            <div class="section-title">
+                <span>🔍 Tra cứu mã ICD-10</span>
+                <a href="https://dulieuphapluat.vn" target="_blank" rel="noopener" class="btn-medinet" style="background:#e0f2fe;color:#0369a1;box-shadow:none;">↗ Cổng tra cứu đầy đủ</a>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="icd-search-input" placeholder="Gõ tên bệnh hoặc mã ICD (I10, béo phì, cận thị, sâu răng...)" oninput="searchICD()" onkeydown="if(event.key==='Enter')openGoogle()">
+                <a id="g-btn" class="btn-google" href="https://www.google.com/search?q=ICD-10" target="_blank" rel="noopener noreferrer" onclick="if(!document.getElementById('icd-search-input').value.trim()){event.preventDefault();toast('Gõ từ khóa hoặc mã bệnh trước khi tìm trên Google');}">🔎 Tìm trên Google</a>
+                <button type="button" class="btn-clear" onclick="document.getElementById('icd-search-input').value='';searchICD();">Xóa</button>
+            </div>
+            <div class="hint">Gõ để lọc danh mục nhanh bên dưới. Nhấn Enter hoặc nút Google để tìm rộng hơn (tự thêm "ICD-10" vào từ khóa).</div>
+            <div class="icd-results" id="icd-search-results"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+    let gender = 'Nam';
+    let records = [];
+    try { records = JSON.parse(localStorage.getItem('ksk_1613')) || []; } catch (e) {}
+    function persist() { try { localStorage.setItem('ksk_1613', JSON.stringify(records)); } catch (e) {} }
+    const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let toastT;
+    function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+    let currentData = {};
+    const colors = { 1: 'var(--t1)', 2: 'var(--t2)', 3: 'var(--t3)', 4: 'var(--t4)', 5: 'var(--t5)' };
+
+    // Danh mục mã ICD-10 thường gặp trong KSK (tìm trực tiếp không cần internet)
+    const icdLibrary = [
+        { code: 'I10', name: 'Bệnh tăng huyết áp vô căn (nguyên phát)', alias: 'cao huyet ap tang xung' },
+        { code: 'I95', name: 'Huyết áp thấp (hạ huyết áp)', alias: 'tụt huyet ap' },
+        { code: 'E66.0', name: 'Béo phì do thừa năng lượng', alias: 'beo phi thua can bmi cao' },
+        { code: 'E11', name: 'Bệnh đái tháo đường típ 2', alias: 'tieu duong duong huyet cao' },
+        { code: 'E78', name: 'Rối loạn chuyển hóa lipoprotein và tăng lipid máu', alias: 'mo mau cao' },
+        { code: 'H52.1', name: 'Cận thị', alias: 'can thi deo kinh mat kem' },
+        { code: 'H52.0', name: 'Viễn thị', alias: 'vien thi' },
+        { code: 'H52.2', name: 'Loạn thị', alias: 'loan thi kinh' },
+        { code: 'H57.2', name: 'Tật khúc xạ có đeo kính điều chỉnh', alias: 'co kinh deo kinh' },
+        { code: 'K08.1', name: 'Mất răng do tai nạn, nhổ răng hoặc bệnh nha chu', alias: 'mat rang' },
+        { code: 'K02', name: 'Sâu răng', alias: 'sau rang' },
+        { code: 'K29', name: 'Viêm dạ dày và tá tràng', alias: 'dau bao tu da day' },
+        { code: 'K21', name: 'Bệnh trào ngược dạ dày - thực quản', alias: 'trao nguoc' },
+        { code: 'J02', name: 'Viêm họng cấp tính', alias: 'viem hong dau hong' },
+        { code: 'J32', name: 'Viêm xoang mạn tính', alias: 'viem xoang' },
+        { code: 'H66', name: 'Viêm tai giữa có mủ / không xác định', alias: 'viem tai' },
+        { code: 'M54', name: 'Đau lưng / Đau thần kinh tọa', alias: 'dau lung cot song' },
+        { code: 'M47', name: 'Thoái hóa đốt sống', alias: 'thoai hoa cot song gai' },
+        { code: 'K76', name: 'Gan nhiễm mỡ', alias: 'gan nhiem mo' },
+        { code: 'N20', name: 'Sỏi thận và niệu quản', alias: 'soi than' }
+    ];
+
+    function removeTone(str) {
+        return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+    }
+
+    function googleUrl(q) { return 'https://www.google.com/search?q=' + encodeURIComponent('ICD-10 ' + q); }
+    function openGoogle() { document.getElementById('g-btn').click(); }
+    function searchICD() {
+        const raw = document.getElementById('icd-search-input').value.trim();
+        const kw = removeTone(raw);
+        document.getElementById('g-btn').href = googleUrl(raw);
+        const box = document.getElementById('icd-search-results');
+        if (!kw) { box.innerHTML = '<div class="hint" style="padding:12px;margin:0">Gõ mã (ví dụ: I10, E66, H52) hoặc tên bệnh để tra nhanh...</div>'; return; }
+        const matched = icdLibrary.filter(it => removeTone(it.code).includes(kw) || removeTone(it.name).includes(kw) || it.alias.includes(kw));
+        box.innerHTML = (matched.length ? matched.map(m => `<div class="icd-item" onclick="copyICD(this,'${m.code}')" title="Bấm để sao chép mã ${m.code}"><div><span class="icd-code">${m.code}</span> — ${esc(m.name)}</div><span class="copy-tag">Copy</span></div>`).join('') : '<div class="hint" style="padding:12px;margin:0;color:#dc2626">Không thấy trong danh mục nhanh.</div>')
+            + `<a class="g-link" href="${googleUrl(esc(raw))}" target="_blank" rel="noopener">🔎 Tìm "${esc(raw)}" trên Google ↗</a>`;
+    }
+    function copyICD(el, code) {
+        const done = () => toast('Đã sao chép mã ICD: ' + code);
+        const fallback = () => {
+            let ok = false;
+            try {
+                const t = document.createElement('textarea');
+                t.value = code; t.style.cssText = 'position:fixed;left:-9999px;top:0;';
+                document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove();
+            } catch (e) {}
+            if (ok) return done();
+            try {
+                const r = document.createRange(); r.selectNodeContents(el.querySelector('.icd-code'));
+                const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+            } catch (e) {}
+            toast('Mã ' + code + ' đã được bôi đen, nhấn Ctrl+C để sao chép');
+        };
+        try { navigator.clipboard.writeText(code).then(done, fallback); } catch (e) { fallback(); }
+    }
+
+    function setGender(g) {
+        gender = g;
+        document.getElementById('btn-nam').classList.toggle('active', g === 'Nam');
+        document.getElementById('btn-nu').classList.toggle('active', g === 'Nữ');
+        calcAll();
+    }
+
+    function setBadge(id, grade, customText) {
+        const el = document.getElementById(id);
+        if (!grade) {
+            el.innerText = customText || 'Chờ nhập';
+            el.style.background = '#64748b';
+        } else {
+            el.innerText = customText || ('Loại ' + grade);
+            el.style.background = colors[grade] || '#64748b';
+        }
+    }
+
+    function gradeTheLuc(h, w, c, g) {
+        let gH = 0, gW = 0, gC = 0;
+        if (h) {
+            if (g === 'Nam') gH = h >= 163 ? 1 : h >= 158 ? 2 : h >= 154 ? 3 : h >= 150 ? 4 : 5;
+            else gH = h >= 155 ? 1 : h >= 151 ? 2 : h >= 147 ? 3 : h >= 143 ? 4 : 5;
+        }
+        if (w) {
+            if (g === 'Nam') gW = w >= 50 ? 1 : w >= 47 ? 2 : w >= 45 ? 3 : w >= 41 ? 4 : 5;
+            else gW = w >= 45 ? 1 : w >= 43 ? 2 : w >= 40 ? 3 : w >= 38 ? 4 : 5;
+        }
+        if (c) {
+            if (g === 'Nam') gC = c >= 82 ? 1 : c >= 79 ? 2 : c >= 76 ? 3 : c >= 74 ? 4 : 5;
+            else gC = c >= 76 ? 1 : c >= 74 ? 2 : c >= 72 ? 3 : c >= 70 ? 4 : 5;
+        }
+        const valid = [gH, gW, gC].filter(x => x > 0);
+        return { max: valid.length ? Math.max(...valid) : 0, gH, gW, gC };
+    }
+
+    function gradeBMI(bmi) {
+        if (!bmi) return 0;
+        if (bmi < 25) return 1;
+        if (bmi < 26) return 2;
+        if (bmi < 28) return 3;
+        return 4;
+    }
+
+    function gradeTuanHoan(sbp, dbp, pulse, age) {
+        let gHA = 0, gM = 0, icdHA = '';
+        if (sbp && dbp) {
+            if (sbp > 140 || dbp > 90) icdHA = 'Theo dõi I10';
+            if (age < 30) {
+                let gS = sbp < 100 || sbp > 140 ? 4 : sbp >= 136 ? 3 : sbp >= 126 ? 2 : 1;
+                let gD = dbp < 60 || dbp > 95 ? 4 : dbp >= 90 ? 3 : (dbp < 65 || dbp > 85) ? 2 : 1;
+                gHA = Math.max(gS, gD);
+            } else {
+                let gS = sbp > 150 ? 4 : sbp >= 140 ? 3 : 1;
+                let gD = dbp >= 96 ? 4 : dbp >= 90 ? 3 : 1;
+                gHA = Math.max(gS, gD);
+            }
+        }
+        if (pulse) {
+            if (pulse > 95 || pulse <= 55) gM = 4;
+            else if ((pulse >= 86 && pulse <= 95) || (pulse > 55 && pulse < 60)) gM = 3;
+            else if (pulse >= 76 && pulse <= 85) gM = 2;
+            else gM = 1;
+        }
+        const valid = [gHA, gM].filter(x => x > 0);
+        return { max: valid.length ? Math.max(...valid) : 0, gHA, gM, icdHA };
+    }
+
+    function gradeMat(r, l, glasses) {
+        if (r === '' || l === '' || isNaN(r) || isNaN(l)) return { grade: 0, sum: 0, icdEye: '' };
+        const sumEye = r + l;
+        let g = sumEye >= 19 ? 1 : sumEye >= 16 ? 2 : sumEye >= 14 ? 3 : sumEye >= 11 ? 4 : 5;
+        let icdEye = '';
+        if (glasses === 'yes') {
+            g = Math.min(5, g + 1);
+            icdEye = 'H57.2';
+        }
+        return { grade: g, sum: sumEye, icdEye };
+    }
+    function calcAll() {
+        const curYear = new Date().getFullYear();
+        const by = parseInt(document.getElementById('birthyear').value);
+        const age = by ? (curYear - by) : 25;
+
+        const ageEl = document.getElementById('age-alert');
+        if (by) {
+            if (age < 15) {
+                ageEl.innerText = `${age} tuổi (<15t: Không phân loại)`;
+                ageEl.style.background = '#dc2626';
+            } else {
+                ageEl.innerText = `${age} tuổi (${age < 30 ? 'Nhóm <30t' : 'Nhóm ≥30t'})`;
+                ageEl.style.background = '#0284c7';
+            }
+        }
+
+        const h = parseFloat(document.getElementById('height').value);
+        const w = parseFloat(document.getElementById('weight').value);
+        const c = parseFloat(document.getElementById('chest').value);
+        const tl = gradeTheLuc(h, w, c, gender);
+        setBadge('res-theluc', tl.max);
+        document.getElementById('detail-theluc').innerText = `CC: Loại ${tl.gH || '-'} | CN: Loại ${tl.gW || '-'} | Ngực: Loại ${tl.gC || '-'}`;
+
+        let bmiNum = 0, gBmi = 0, icdBmi = '';
+        if (h > 50 && w > 10) {
+            bmiNum = w / ((h / 100) * (h / 100));
+            document.getElementById('bmi-val').value = bmiNum.toFixed(2);
+            gBmi = gradeBMI(bmiNum);
+            icdBmi = gBmi > 1 ? 'E66.0' : '';
+            document.getElementById('bmi-icd').value = icdBmi ? 'E66.0 - Béo phì' : 'Bình thường';
+        } else {
+            document.getElementById('bmi-val').value = '--.--';
+            document.getElementById('bmi-icd').value = 'Bình thường';
+        }
+        setBadge('res-bmi', gBmi);
+
+        const sbp = parseFloat(document.getElementById('sbp').value);
+        const dbp = parseFloat(document.getElementById('dbp').value);
+        const pulse = parseFloat(document.getElementById('pulse').value);
+        const th = gradeTuanHoan(sbp, dbp, pulse, age);
+        setBadge('res-tuanhoan', th.max);
+        const haNote = `HA (${age < 30 ? '<30t' : '≥30t'}): Loại ${th.gHA || '-'} | Mạch: Loại ${th.gM || '-'}`;
+        document.getElementById('detail-tuanhoan').innerHTML = th.icdHA
+            ? `${haNote} — <b style="color:#dc2626;">⚠️ ${th.icdHA}</b>` : haNote;
+
+        const er = parseFloat(document.getElementById('eye-r').value);
+        const el = parseFloat(document.getElementById('eye-l').value);
+        const gl = document.getElementById('has-glasses').value;
+        const mat = gradeMat(er, el, gl);
+        setBadge('res-mat', mat.grade);
+        document.getElementById('detail-mat').innerHTML = mat.grade
+            ? `Tổng 2 mắt: <b>${mat.sum}/10</b> ${mat.icdEye ? `— <b style="color:#dc2626;">Mã ICD: ${mat.icdEye}</b>` : ''}`
+            : 'Tính theo tổng thị lực 2 mắt (có kính hạ 1 bậc, xuất mã H57.2).';
+
+        const kk = calcKK();
+        const idx = calcIdx(tl.max, mat.grade, th.max, gBmi);
+        const allGrades = Object.values(idx).filter(x => x > 0);
+        const finalGrade = (by && age < 15) ? 'KPL (<15t)' : (allGrades.length ? Math.max(...allGrades) : 0);
+        const icdList = [icdBmi, th.icdHA, mat.icdEye, ...Object.values(kk).flatMap(x => x.icd)].filter(Boolean).join('; ');
+
+        currentData = {
+            age, h: h || '', w: w || '', c: c || '', tl: tl.max,
+            bmi: bmiNum ? bmiNum.toFixed(2) : '', gBmi,
+            ha: (sbp && dbp) ? `${sbp}/${dbp}` : '', pulse: pulse || '', th: th.max,
+            eye: (!isNaN(er) && !isNaN(el)) ? `${er}+${el}=${mat.sum}/10${gl === 'yes' ? ' (Kính)' : ''}` : '',
+            gMat: mat.grade, idx, gRhm: kk.rhm.g, gTmh: kk.tmh.g, gNgoai: kk.ngoai.g, kk: Object.values(kk).flatMap(x => x.ab).join('; '), icdList, finalGrade
+        };
+    }
+
+    function saveRecord() {
+        if (!currentData.finalGrade) return toast('Vui lòng nhập ít nhất một chỉ số khám!');
+        records.unshift({
+            id: Date.now(),
+            name: document.getElementById('fullname').value.trim() || 'Chưa nhập tên',
+            birthYear: document.getElementById('birthyear').value.trim() || '-',
+            gender, ...currentData
+        });
+        persist();
+        renderTable();
+        resetForm();
+    }
+
+    function renderTable() {
+        document.getElementById('total-count').innerText = records.length;
+        document.getElementById('table-body').innerHTML = records.map((r, i) => `
+            <tr>
+                <td>${records.length - i}</td>
+                <td><b>${esc(r.name)}</b><br><small style="color:var(--text-muted)">${r.birthYear} - ${r.gender}</small>${r.icdList ? `<br><small style="color:#dc2626;font-weight:700;">ICD: ${esc(r.icdList)}</small>` : ''}</td>
+                <td>${r.tl ? 'Loại ' + r.tl : '-'}</td>
+                <td>${r.gBmi ? `Loại ${r.gBmi} (${r.bmi})` : '-'}</td>
+                <td>${r.th ? 'Loại ' + r.th : '-'}</td>
+                <td>${r.gMat ? 'Loại ' + r.gMat : '-'}</td>
+                <td>${r.gRhm ? 'Loại ' + r.gRhm : '-'}</td><td>${r.gTmh ? 'Loại ' + r.gTmh : '-'}</td><td>${r.gNgoai ? 'Loại ' + r.gNgoai : '-'}</td>
+                <td><span class="badge" style="font-size:14px;background:${colors[r.finalGrade] || '#64748b'}">${typeof r.finalGrade === 'number' ? 'Loại ' + r.finalGrade : r.finalGrade}</span></td>
+                <td><button onclick="delRow(${r.id})" style="border:none;background:none;color:#dc2626;font-size:18px;cursor:pointer;">✖</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function delRow(id) { records = records.filter(x => x.id !== id); persist(); renderTable(); }
+    let clearArm = false;
+    function clearAll() {
+        if (!records.length) return;
+        const b = document.getElementById('btn-clear');
+        if (!clearArm) { clearArm = true; b.textContent = '⚠️ Bấm lần nữa để xóa'; setTimeout(() => { clearArm = false; b.textContent = '🗑️ Xóa hết'; }, 3500); return; }
+        clearArm = false; b.textContent = '🗑️ Xóa hết'; records = []; persist(); renderTable();
+    }
+
+    function resetForm() {
+        ['fullname', 'birthyear', 'height', 'weight', 'chest', 'sbp', 'dbp', 'pulse', 'eye-r', 'eye-l'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('has-glasses').value = 'no';
+        document.getElementById('age-alert').innerText = 'Chờ năm sinh';
+        document.getElementById('age-alert').style.background = '#64748b';
+        document.querySelectorAll('.kk-sel').forEach(x => x.selectedIndex = 0);
+        calcAll();
+        document.getElementById('fullname').focus();
+    }
+
+    let dl = null;
+    (async () => { try { dl = await claude.use("downloads"); } catch (e) {} })();
+    async function saveFile(name, data) {
+        if (!dl) return toast('Chưa tải được file ở chế độ xem này. Hãy mở trang trong claude.ai.');
+        try { await dl.save({ filename: name, data }); } catch (e) { if (!e || e.code !== 'declined') toast('Không lưu được file: ' + ((e && e.message) || '')); }
+    }
+    const stamp = () => new Date().toISOString().slice(0, 10);
+    const gradeTxt = g => typeof g === 'number' ? 'Loại ' + g : g;
+    const ordered = () => [...records].reverse();
+
+    function exportExcel() {
+        if (!records.length) return toast('Danh sách trống!');
+        const headers = ['STT', 'Họ tên', 'Năm sinh', 'Giới', 'CC (cm)', 'CN (kg)', 'Ngực (cm)', 'Loại Thể lực', 'BMI', 'Loại BMI', 'HA', 'Mạch', 'Loại Tuần hoàn', 'Thị lực', 'Loại Mắt', 'Loại RHM', 'Loại TMH', 'Loại Ngoại', 'Bất thường (các chuyên khoa)', ...IDX_DEF.map(x => 'Chỉ số ' + x[0]), 'Ghi chú ICD', 'Xếp loại chung'];
+        const rows = ordered().map((r, i) => [i + 1, r.name, r.birthYear, r.gender, r.h, r.w, r.c, r.tl || '', r.bmi, r.gBmi || '', r.ha, r.pulse, r.th || '', r.eye, r.gMat || '', r.gRhm || '', r.gTmh || '', r.gNgoai || '', r.kk || '', ...IDX_DEF.map(x => (r.idx && r.idx[x[0]]) || ''), r.icdList || '', gradeTxt(r.finalGrade)]);
+        const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+        ws['!cols'] = [6, 26, 10, 7, 9, 9, 10, 12, 8, 10, 10, 8, 14, 18, 10, 10, 10, 10, 50, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 22, 16].map(w => ({ wch: w }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'KSK 1613');
+        saveFile(`KSK_1613_${stamp()}.xlsx`, XLSX.write(wb, { bookType: 'xlsx', type: 'array' }));
+    }
+
+    async function exportPDF(btn) {
+        if (!records.length) return toast('Danh sách trống!');
+        const old = btn.textContent; btn.textContent = '⏳ Đang tạo...'; btn.disabled = true;
+        let host;
+        try {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight();
+            const data = ordered(), per = 16, pages = Math.ceil(data.length / per);
+            host = document.createElement('div');
+            host.style.cssText = 'position:fixed;left:-99999px;top:0;width:1400px;background:#fff;color:#000;padding:24px;font-family:Segoe UI,Arial,sans-serif;';
+            document.body.appendChild(host);
+            const heads = ['STT', 'Họ tên', 'Năm sinh', 'Giới', 'CC/CN/Ngực', 'Thể lực', 'BMI', 'HA / Mạch', 'Tuần hoàn', 'Thị lực', 'Mắt', 'RHM', 'TMH', 'Ngoại', 'ICD', 'Chung'];
+            for (let p = 0; p < pages; p++) {
+                const part = data.slice(p * per, (p + 1) * per);
+                host.innerHTML = `<div style="font-size:26px;font-weight:800;text-align:center;color:#0e7490">DANH SÁCH PHÂN LOẠI SỨC KHỎE - QĐ 1613/BYT</div>
+                <div style="text-align:center;margin:4px 0 14px;font-size:15px">Ngày xuất: ${new Date().toLocaleDateString('vi-VN')} - Tổng: ${data.length} người - Trang ${p + 1}/${pages}</div>
+                <table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="background:#cffafe">${heads.map(h => `<th style="border:1px solid #64748b;padding:7px">${h}</th>`).join('')}</tr>
+                ${part.map((r, i) => `<tr style="text-align:center">${[p * per + i + 1, esc(r.name), esc(r.birthYear), r.gender, [r.h, r.w, r.c].map(v => v || '-').join('/'), r.tl || '-', r.bmi ? `${r.bmi} (L${r.gBmi})` : '-', `${r.ha || '-'} / ${r.pulse || '-'}`, r.th || '-', esc(r.eye) || '-', r.gMat || '-', r.gRhm || '-', r.gTmh || '-', r.gNgoai || '-', esc(r.icdList || '') || '-', `<b>${esc(gradeTxt(r.finalGrade))}</b>`].map((v, k) => `<td style="border:1px solid #94a3b8;padding:6px;${k === 1 ? 'text-align:left' : ''}">${v}</td>`).join('')}</tr>`).join('')}</table>`;
+                const cv = await html2canvas(host, { scale: 2, backgroundColor: '#fff' });
+                if (p) pdf.addPage();
+                const w = W - 16, h = Math.min(H - 16, cv.height * w / cv.width);
+                pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 8, 8, w, h);
+            }
+            await saveFile(`KSK_1613_${stamp()}.pdf`, pdf.output('arraybuffer'));
+        } catch (e) { toast('Lỗi tạo PDF: ' + ((e && e.message) || e)); }
+        if (host) host.remove();
+        btn.textContent = old; btn.disabled = false;
+    }
+
+
+    // ===== RHM / TMH / Ngoại khoa (QĐ 1613, mục II.14-22, 23-31, 57-59, 63-78) =====
+    // Cú pháp: "số tên :: nhãn|loại|giảm1bậc|ICD ; ..."  (giảm1bậc=1: theo Phụ lục 2, chỉ tiêu này được tính thấp hơn 1 loại)
+    const KK_DATA = {
+rhm: `23 Răng sâu :: Không sâu|1 ;Sâu 1–3 cái|2||K02 ;Sâu 4–5 cái|3|1|K02 ;Sâu ≥6 cái|4||K02
+24 Mất răng :: Đủ răng|1 ;Mất 1–2 răng (nhai >90%)|2|1|K08.1 ;Nhai còn 81–90%|3||K08.1 ;Nhai còn 61–80%|4||K08.1 ;Nhai còn <61%|5||K08.1
+25 Viêm quanh răng :: Không viêm|1 ;4–5 răng, túi lợi ≥ độ 3|2||K05.3 ;6–11 răng|3||K05.3 ;≥12 răng|4||K05.3
+26 Viêm tủy/quanh cuống :: Không|1 ;1–2 răng đã chữa khỏi|2||K04 ;1–2 răng chưa điều trị|3||K04
+27 Răng khôn :: Bình thường|1 ;Biến chứng đã điều trị tốt|2|1|K01.1 ;Đang biến chứng|3||K01.1
+28 Xương hàm :: Bình thường|1 ;Gãy đã liền, khớp cắn tốt|2||S02.6 ;Khớp cắn lệch ít|3||M26.2 ;Khớp cắn lệch nhiều|4||M26.2
+29 Viêm lợi :: Không viêm|1 ;≤ ½ số răng|2||K05.1 ;> ½ số răng|3|1|K05.1
+30 Tuyến mang tai :: Không viêm|1 ;Đã khỏi ≥1 năm|2||K11.2 ;Mạn tính ổn định|3||K11.2
+31 Sứt môi/hở vòm :: Không|1 ;Khe hở môi đã vá lành|2||Q36 ;Lưỡi gà đôi/vòm mềm đã vá|2||Q35 ;Khe hở môi đơn|3||Q36 ;Vòm đã vá, ảnh hưởng phát âm|3||Q35 ;Hở môi + vòm|4||Q37`,
+tmh: `14 Tai ngoài :: Bình thường|1 ;Rách/teo sụn vành tai|2||H61.1 ;Viêm ống tai mạn/hẹp/dị dạng|3||H60.9
+15 Tai giữa :: Bình thường|1 ;Viêm mạn tai khô hoàn toàn|2||H66.3 ;Thủng nhĩ trước/sau dưới|3||H66.1 ;Thủng nhĩ trên/sau trên|4||H66.2
+16.1 Sức nghe (nói thì thầm) :: Bình thường 5cm/5cm|1 ;4cm/2cm|2||H91.9 ;3cm/1cm|3||H91.9 ;2cm/0,5cm|4||H91.9 ;1cm/0,1cm|5||H91.9
+16.2 Sức nghe (thính lực kế) :: <15 dBA|1 ;15–35 dBA|2||H91.9 ;36–45 dBA|3||H91.9 ;46–65 dBA|4||H91.9 ;>65 dBA|5||H91.9
+17 Xương chũm :: Bình thường|1 ;Viêm mạn tính|3||H70.1 ;Đã mổ, tai khô, nghe giảm nhẹ|2||H70.1 ;Đã mổ, chảy mủ, giảm vừa|3||H70.1 ;Chảy mủ liên tục, giảm nặng|4||H70.1
+18 Mũi :: Bình thường|1 ;Vẹo vách ngăn, không rối loạn thở|2||J34.2 ;Vẹo, rối loạn thở nhẹ|3||J34.2 ;Vẹo, rối loạn thở rõ|4||J34.2 ;Viêm mũi mạn, thể trạng khỏe|3||J31.0 ;Viêm mũi mạn, thể trạng yếu|4||J31.0 ;Viêm mũi teo/chảy máu thường xuyên|3||J31.0
+19 Họng :: Bình thường|1 ;Viêm họng mạn đơn thuần|2|1|J31.2 ;Viêm họng mạn quá phát/họng hạt|3||J31.2
+20 Amidan :: Trung bình, không ảnh hưởng|1 ;Hơi to, thỉnh thoảng viêm|2|1|J35.0 ;Viêm mạn, hốc mủ, tái phát|3|1|J35.0 ;Đã phẫu thuật tốt|1
+21 Thanh quản :: Bình thường|1 ;Viêm mạn, không rối loạn nhiều|2||J37.0 ;Khản tiếng đơn thuần/nói lắp 1 lần|2||J38.2 ;Rối loạn phát âm rõ/nói lắp ≥2 lần|3||J38.7 ;Liệt cơ khép mở/biến dạng|4||J38.0
+22 Xoang :: Bình thường|1 ;Đã mổ, ổn định|2||J32 ;Viêm xoang hàm/sàng mạn nhẹ|2||J32 ;Đa xoang 1 bên + polip|3||J33 ;Đa xoang 2 bên + polip 1 bên|4||J33 ;Đa xoang 2 bên + polip 2 bên|5||J33`,
+ngoai: `57 Hậu môn – trực tràng :: Bình thường|1 ;Rò/nứt đã điều trị tốt|2||K60 ;Trĩ ngoại độ I|2||K64.0 ;Trĩ ngoại độ II|3||K64.1 ;Trĩ ngoại độ III|4||K64.2 ;Sa trực tràng|4||K62.3
+58 Thoát vị/tắc ruột :: Bình thường|1 ;Thoát vị bẹn/tắc ruột đã mổ tốt|2|1|K40 ;Thoát vị bẹn chưa mổ|3||K40 ;Thủng tiểu tràng đã mổ tốt|3||K63.1
+59 Ruột thừa :: Bình thường|1 ;Đã mổ kết quả tốt|2|1|K35 ;Di chứng sau mổ|3||K35
+63 Tiết niệu :: Bình thường|1 ;Sỏi thận đã mổ tốt|2||N20.0 ;Sỏi thận/niệu quản/bàng quang|3||N20 ;Cắt 1 thận/u thận đã mổ|3||Z90.5 ;Bệnh thận mạn chưa suy|3||N18 ;Bệnh thận đã suy|5||N18
+64 Sinh dục nam :: Bình thường|1 ;Hẹp bao quy đầu/tràn dịch màng tinh|2||N47 ;Thiếu/ẩn 1 tinh hoàn|2||Q53 ;Thiếu/ẩn 2 tinh hoàn|4||Q53 ;Cắt cụt/ung thư dương vật|5||C60
+65 Sinh dục nữ :: Bình thường, kinh đều|1 ;Rối loạn kinh nguyệt|2||N92.6 ;Rong/đa/băng kinh|3||N92.1 ;U nang BT/u xơ đã mổ tốt|2||D25 ;U nang BT/u xơ chưa mổ|3||D25 ;Mổ lấy thai 1–2 lần|2||O82 ;Mổ lấy thai 3 lần|3||O82 ;Ung thư sinh dục|5||C57
+66 Khớp :: Bình thường|1 ;Sai khớp đã nắn, không di chứng|2||M24.4 ;Cứng dính cổ tay/cổ chân|3||M24.6 ;Sai khớp lớn thành cố tật/khớp giả|4||M24.4 ;Cứng dính khớp lớn/cột sống|4||M24.6
+67 Xương :: Không gãy|1 ;Gãy 1 xương sườn can tốt|2||S22.3 ;Gãy xương lớn liền tốt|3|1|T14.2 ;Gãy 2–3 sườn/gù vẹo mắc phải|3||M40 ;Gãy xương lớn liền xấu/gù vẹo bẩm sinh|4||M41 ;Cứng dính cột sống|4||M45
+68 Chiều dài chi :: Không chênh|1 ;Chênh 1–2 cm|2||M21.7 ;Chênh 3–4 cm|3||M21.7 ;Chênh >4 cm|4||M21.7
+69 Chân vòng kiềng :: Bình thường|1 ;Không ảnh hưởng đi lại|2|1|M21.1 ;Có ảnh hưởng|3||M21.1
+70 Bàn chân bẹt :: Không|1 ;Độ I|2||M21.4 ;Độ II|3||M21.4 ;Độ III|4||M21.4
+71 Chai chân/mắt cá/rỗ chân :: Không|1 ;Chai chân mềm|2|1|L84 ;Chai cứng ảnh hưởng đi lại|3||L84 ;Rỗ chân nhẹ|3|1|L85.2 ;Rỗ chân nặng|4||L85.2
+72 Mất ngón tay/chân :: Không|1 ;Mất 1–2 đốt|2||Z89.0 ;Mất 1 ngón|3||Z89.0 ;Mất ≥2 ngón|4||Z89.0
+73 Dính kẽ ngón :: Không|1 ;Đã mổ, ảnh hưởng ít|2||Q70 ;Chưa mổ/ảnh hưởng nhiều|3||Q70
+74 Thừa ngón :: Không|1 ;Có thừa ngón|2||Q69
+75 Co rút ngón :: Không|1 ;1–2 ngón|3||M72.0 ;3–4 ngón|4||M72.0 ;5 ngón|5||M72.0
+76 Lệch vẹo ngón chân cái :: Không|1 ;Không ảnh hưởng|2||M20.1 ;Có ảnh hưởng|3||M20.1
+77 Lao xương :: Không|1 ;Đã khỏi, ổn định|3||A18.0
+78 Ung thư xương khớp :: Không|1 ;Có|5||C41`
+,
+ttk: `32 Tâm thần phân liệt :: Không|1 ;Có (các thể)|5||F20
+33 Loạn thần thực tổn :: Không|1 ;Đã hồi phục, còn rối loạn tim mạch/thực vật nhẹ|4||F06 ;Được bù trừ ổn định, hồi phục tốt|4||F32 ;Loạn thần trầm uất cấp/bán cấp/mạn|5||F32
+34 Thái nhân cách :: Không|1 ;Có|5||F60
+35 Động kinh :: Không|1 ;Cơn thưa (<3 cơn/năm)|2|1|G40 ;Cơn lớn/nhỏ, đổi tính tình|5||G40
+36 Suy nhược thần kinh :: Không|1 ;Đau đầu, mất ngủ ít|2||F48.0 ;Giảm trí nhớ, thể trạng kém|3||F48.0
+37 Ra mồ hôi tay chân :: Không|1 ;Nhẹ|2|1|R61 ;Vừa và nặng|3||R61
+38 Phản xạ gân xương :: Bình thường|1 ;Tăng/không tăng đều 2 bên, không rối loạn|2|1|R29.2 ;Giảm đều 2 bên, có rối loạn vận động cảm giác|3||R29.2
+39 Chóng mặt/tiền đình :: Không|1 ;Nhẹ (1–2 lần/năm)|2||H81 ;Vừa–nặng, ổn định >1 năm|3||H81
+40 Liệt mặt ngoại vi :: Không|1 ;Méo mồm nhẹ khi cười|2||G51.0 ;Méo mồm thường xuyên, ảnh hưởng|3||G51.0
+41 Liệt dây thần kinh :: Không|1 ;Liệt TK quay/trụ/hông khoeo ngoài|3||G56 ;Mất/giảm KN lao động một phần chi|3||G58 ;Mất hoàn toàn một chi|4||G58
+42 Di chứng TK trung ương :: Không|1 ;Liệt dây sọ/tủy gây hạn chế|4||G83
+43 Đau rễ/đám rối TK :: Không|1 ;Đau ảnh hưởng rõ rệt|3||M54.1
+44 Thần kinh – cơ :: Không|1 ;Teo cơ nhẹ|3||G72 ;Teo cơ nặng|4||G72 ;Nhược cơ|5||G70`,
+th2: `46.2 Viêm tắc mạch :: Không|1 ;Viêm tắc, chưa hoại tử|4||I80 ;Hoại tử đầu chi phải can thiệp|5||I74
+47 Giãn tĩnh mạch :: Không|1 ;Chưa thành búi|2||I83.9 ;Đã mổ kết quả tốt|2||I83 ;Thành búi, căng nhức|3||I83 ;TM thừng tinh nhẹ|2||I86.1 ;TM thừng tinh nặng (thành búi)|3||I86.1
+48 Nhịp tim :: Bình thường|1 ;Ngoại tâm thu thưa, mất sau gắng sức|2||I49.4 ;Thưa, không mất sau gắng sức|3||I49.4 ;Mau 7–12 nhịp/phút|4||I49.4 ;Loạn nhịp hoàn toàn từng cơn|4||I48 ;Loạn nhịp liên tục/block hoàn toàn|5||I48
+49 Bệnh tim :: Không|1 ;Thổi tâm thu CN/tim đập mạnh/tách đôi sinh lý|2||R01.1 ;Tim bẩm sinh chưa tím, chưa suy|4||Q24.9 ;Bệnh van tim chưa suy|4||I38 ;Hẹp hai lá/xơ cơ tim chưa suy|4||I05 ;Tim bẩm sinh có tím/suy tim/dextrocardie|5||Q24 ;Đã suy tim/phẫu thuật tim/bệnh thực thể|5||I50
+50 Máu – bạch huyết :: Bình thường|1 ;Giun chỉ|4||B74 ;Bệnh cơ quan tạo máu|5||D61 ;Thiếu máu nặng thường xuyên|5||D64.9 ;Thiếu máu bẩm sinh|5||D58`,
+hh: `51 Màng phổi :: Bình thường|1 ;Dày dính ít/không dày dính|2||J94.9 ;Dày dính ít toàn bộ một bên|3||J94.9 ;Tràn khí màng phổi|4||J93
+52 Phế quản :: Bình thường|1 ;Viêm PQ mạn chưa tắc nghẽn|3||J42 ;Giãn PQ nhẹ/viêm PQ tắc nghẽn|4||J44 ;Hen nhẹ và vừa|4||J45 ;Hen nặng|5||J45 ;Ung thư phế quản|5||C34
+53 Phổi :: Bình thường|1 ;Lao xơ ổn định >3 năm|3||A15 ;Lao phổi xơ mới/bụi phổi|4||J64 ;Khí phế thũng/xẹp phổi/cắt thùy|4||J43 ;Ung thư phổi|5||C34`,
+tieuhoa: `54 Thực quản :: Bình thường|1 ;Viêm/giãn/loét mạn|3||K21 ;Hẹp thực quản|4||K22.2 ;Giãn TM thực quản|5||I85 ;Ung thư|5||C15
+55 Dạ dày – tá tràng :: Bình thường|1 ;Viêm mạn|2||K29 ;Sa dạ dày độ I|2||K31.8 ;Sa độ II–III|3||K31.8 ;Loét chưa biến chứng|3||K25 ;Đã mổ kết quả tốt|3||K91 ;Loét có biến chứng|4||K25 ;Đã mổ kết quả không tốt|4||K91 ;Ung thư|5||C16
+56 Đại tràng – trực tràng :: Bình thường|1 ;Rối loạn CN đại tràng nhẹ|2||K58 ;Rối loạn vừa|3||K58 ;Polyp cuống nhỏ đã khỏi|3||K62.1 ;Rối loạn nặng/polyp chảy máu|4||K58 ;Viêm loét ĐT xuất huyết|4||K51 ;Ung thư|5||C18
+58.4 Ký sinh trùng ruột :: Không|1 ;Chưa biến đổi chức năng|2||B82 ;Gây biến đổi chức năng|3||B82
+60 Gan :: Bình thường|1 ;Viêm gan đã khỏi >12 tháng|2||B19 ;Áp xe/đụng dập gan đã xử trí tốt|3||K75 ;Viêm gan mạn|4||K73 ;Xơ gan/gan to chưa rõ NN|5||K74 ;Ung thư gan|5||C22
+61 Mật – tụy :: Bình thường|1 ;Sỏi túi mật đã cắt|3||K80 ;Viêm túi mật mạn|3||K81.1 ;Viêm tụy cấp đã khỏi|3||K85 ;Sỏi ống mật chủ/viêm tụy mạn|4||K80.5 ;Ung thư tụy|5||C25
+62 Lách :: Bình thường|1 ;Cắt lách/đụng dập đã xử trí tốt|3||D73 ;Lách to mạn xơ cứng|4||R16.1`,
+dalieu: `79 Nấm da :: Không|1 ;Thể giản đơn|2||B35 ;Có biến chứng/lan rộng|3||B35
+80 Nấm kẽ :: Không|1 ;Bột trắng 1–2 kẽ|2||B35.3 ;Kèm nấm móng/nấm da|3||B35.1
+81 Lang ben :: Không|1 ;Giản đơn ≤1/3 cơ thể|2||B36.0 ;Lan tỏa|3||B36.0
+82 Ghẻ :: Không|1 ;Thể đơn giản|2|1|B86 ;Rải rác, nhiễm trùng|3||B86 ;Biến chứng viêm thận|4||B86
+83 Eczema :: Không|1 ;Mạn tính|3||L30 ;Cấp tính bội nhiễm|3||L30
+84 Durhing / Pemphigus :: Không|1 ;Durhing khu trú|3||L13.0 ;Durhing rải rác/Pemphigus|4||L10
+85 Lupus ban đỏ / vảy nến :: Không|1 ;Vảy nến khu trú|3||L40 ;Lupus đỏ kinh|4||L93 ;Vảy nến lan tỏa/khớp, Lupus hệ thống|5||M32
+86 Tổ đỉa / viêm da thần kinh :: Không|1 ;Có|3||L28
+87 Lậu :: Không|1 ;Cấp đã khỏi|2||A54 ;Mạn chưa khỏi|4||A54
+88 Giang mai :: Không|1 ;Giang mai I/II đã khỏi|3||A51 ;Thần kinh, tim mạch|5||A52
+89 HIV/AIDS :: Không|1 ;HIV dương tính|5||B20 ;AIDS|5||B24
+90 Bệnh phong :: Không|1 ;Không tàn phế|4||A30 ;Tàn phế độ I|5||A30 ;Tàn phế độ II|5||A30
+91 Hạ cam mềm :: Không|1 ;Đã khỏi|3||A57 ;Chưa khỏi|4||A57
+92 Sùi mào gà :: Không|1 ;Đã khỏi|3||A63.0 ;Chưa khỏi|4||A63.0
+93 Nicolas Favre :: Không|1 ;Đã khỏi|3||A55 ;Chưa khỏi|4||A55
+94 Viêm móng/quanh móng :: Không|1 ;Đã khỏi|2||L03.0 ;Chưa khỏi|3||L03.0`,
+ntch: `95 Tuyến giáp :: Không|1 ;Bướu lành nhỏ|2||E04 ;Bướu to ảnh hưởng hô hấp|4||E04 ;Basedow chưa biến chứng tim|4||E05 ;Basedow có biến chứng tim|5||E05 ;Ung thư giáp|5||C73
+96 Tuyến yên :: Không|1 ;Suy hoặc cường|5||E23
+97 Đái tháo đường :: Không|1 ;Type I/II chưa biến chứng|4||E11 ;Có biến chứng mắt, thận, mạch lớn|5||E11
+98 Đái tháo nhạt :: Không|1 ;Nhẹ|3||E23.2 ;Vừa|4||E23.2 ;Nặng|5||E23.2
+99 Cường vỏ thượng thận :: Không|1 ;Đã mổ kết quả tốt|4||E24 ;Chưa mổ|5||E24`,
+u: `101 U lành tính :: Không|1 ;U không ảnh hưởng lao động/học tập|2||D36 ;U cản trở vận động đã mổ tốt|3||D36
+102 U ác tính :: Không|1 ;Có u ác tính|5||C80`
+    };
+    const KK_TITLES = { rhm: '6. Răng Hàm Mặt (RHM)', tmh: '7. Tai Mũi Họng (TMH)', ngoai: '8. Ngoại khoa (Vận động · Tiết niệu-SD · Hậu môn/Thoát vị)', ttk: '9. Tâm thần – Thần kinh (TT-TK)', th2: '10. Tuần hoàn bổ sung (mạch máu, nhịp tim, tim, máu)', hh: '11. Hô hấp (HH)', tieuhoa: '12. Tiêu hóa (nội khoa)', dalieu: '13. Ngoài da – Da liễu (ND-DL)', ntch: '14. Nội tiết – Chuyển hóa (NT-CH)', u: '15. U các loại' };
+    const KK = {};
+    Object.keys(KK_DATA).forEach(k => KK[k] = KK_DATA[k].trim().split('\n').map(l => {
+        const [h, o] = l.split('::'), m = h.trim().match(/^([\d.]+)\s+(.*)$/);
+        return { id: m[1], name: m[2], opts: o.split(';').map(x => { const [lb, g, t, i] = x.trim().split('|'); return { lb, g: +g, t: +t || 0, i: i || '' }; }) };
+    }));
+    function buildKK() {
+        document.getElementById('kk-box').innerHTML = SUM_HTML + Object.keys(KK).map(k => `
+        <details class="section-box"><summary class="section-title" style="cursor:pointer"><span>${KK_TITLES[k]}</span><span id="res-${k}" class="badge" style="background:#16a34a">Bình thường</span></summary>
+        <div class="grid-2">${KK[k].map((it, ix) => `<div><label style="font-size:13px">${it.id}. ${it.name}</label>
+        <select class="kk-sel" data-g="${k}" data-i="${ix}" onchange="calcAll()" style="font-size:14px;padding:8px">${it.opts.map((o, oi) => `<option value="${oi}">${esc(o.lb)}${o.g > 1 ? ' (L' + o.g + ')' : ''}</option>`).join('')}</select></div>`).join('')}</div>
+        <div class="note-text" id="note-${k}">Chọn bất thường nếu có; mặc định là bình thường.</div></details>`).join('');
+    }
+    function calcKK() {
+        const out = {};
+        Object.keys(KK).forEach(k => {
+            let g = 0; const icd = [], ab = [];
+            document.querySelectorAll(`.kk-sel[data-g="${k}"]`).forEach(sel => {
+                const it = KK[k][+sel.dataset.i], o = it.opts[+sel.value];
+                if (+sel.value === 0) return;
+                g = Math.max(g, o.g - o.t); if (o.i) icd.push(o.i); ab.push(`${it.id} ${o.lb}`);
+            });
+            const b = document.getElementById('res-' + k);
+            b.textContent = g ? 'Loại ' + g : 'Bình thường'; b.style.background = g ? (colors[g] || '#64748b') : '#16a34a';
+            document.getElementById('note-' + k).textContent = ab.length ? ab.join(' · ') : 'Chọn bất thường nếu có; mặc định là bình thường.';
+            out[k] = { g, icd, ab };
+        });
+        return out;
+    }
+
+    // ===== Kết luận 13 chỉ số + Phụ lục 3, 5 =====
+    const IDX_DEF = [['TLC', 'Thể lực'], ['M', 'Mắt'], ['TMH', 'Tai mũi họng'], ['RHM', 'Răng hàm mặt'], ['TT-TK', 'Tâm thần-TK'], ['TH', 'Tuần hoàn'], ['HH', 'Hô hấp'], ['T.hóa', 'Tiêu hóa'], ['TN-SD', 'Tiết niệu-SD'], ['HVĐ', 'Hệ vận động'], ['ND-DL', 'Da liễu'], ['NT-CH', 'Nội tiết-CH'], ['U', 'U các loại']];
+    const IDX_RANGE = { 'TMH': [14, 22.99], 'RHM': [23, 31.99], 'TT-TK': [32, 44.99], 'TH': [45, 50.99], 'HH': [51, 53.99], 'T.hóa': [54, 62.99], 'TN-SD': [63, 65.99], 'HVĐ': [66, 78.99], 'ND-DL': [79, 94.99], 'NT-CH': [95, 100.99], 'U': [101, 102.99] };
+    const SUM_HTML = `<div class="section-box"><div class="section-title"><span>📊 Kết luận 13 chỉ số</span><span id="kk-final" class="badge">Chờ nhập</span></div>
+        <div id="kk-sum" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px"></div>
+        <div class="hint">Loại chung = loại nặng nhất trong 13 chỉ số (QĐ 1613, mục III.3.3). Chỉ số chưa khám hiển thị "–".</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn-x" style="background:#0e7490" onclick="openPL(3)">🦷 Phụ lục 3: Sức nhai</button><button type="button" class="btn-x" style="background:#0e7490" onclick="openPL(5)">🦴 Phụ lục 5: Chức năng vận động</button></div></div>`;
+    function calcIdx(tl, mat, th, bmi) {
+        const g = { 'TLC': tl, 'M': mat, 'TH': th, 'NT-CH': bmi };
+        Object.keys(IDX_RANGE).forEach(k => g[k] = g[k] || 0);
+        document.querySelectorAll('.kk-sel').forEach(sel => {
+            if (+sel.value === 0) return;
+            const it = KK[sel.dataset.g][+sel.dataset.i], o = it.opts[+sel.value], n = parseFloat(it.id);
+            Object.keys(IDX_RANGE).forEach(k => { if (n >= IDX_RANGE[k][0] && n <= IDX_RANGE[k][1]) g[k] = Math.max(g[k], o.g - o.t); });
+        });
+        document.getElementById('kk-sum').innerHTML = IDX_DEF.map(([k, n]) => `<div style="border:2px solid var(--soft2);border-radius:10px;padding:6px 8px;text-align:center;background:var(--soft)"><div style="font-size:12px;color:var(--text-muted)">${n}</div><b>${k}</b> <span class="badge" style="font-size:13px;padding:2px 9px;background:${g[k] ? (colors[g[k]] || '#64748b') : '#94a3b8'}">${g[k] ? 'L' + g[k] : '–'}</span></div>`).join('');
+        const mx = Math.max(0, ...Object.values(g)), f = document.getElementById('kk-final');
+        f.textContent = mx ? 'Loại ' + mx : 'Chờ nhập'; f.style.background = mx ? (colors[mx] || '#64748b') : '#64748b';
+        return g;
+    }
+    const TEETH = [8, 7, 6, 5, 4, 3, 2, 1, 1, 2, 3, 4, 5, 6, 7, 8], PCT_UP = [2, 5, 5, 3, 3, 4, 1, 2, 2, 1, 4, 3, 3, 5, 5, 2], PCT_LO = [2, 5, 5, 3, 3, 4, 2, 1, 1, 2, 4, 3, 3, 5, 5, 2];
+    let miss = new Array(16).fill(false);
+    function chewInfo() {
+        const lost = miss.reduce((a, m, i) => a + (m ? PCT_UP[i] + PCT_LO[i] : 0), 0), left = 100 - lost;
+        const oi = !lost ? 0 : left > 90 ? 1 : left >= 81 ? 2 : left >= 61 ? 3 : 4;
+        return { left, oi, lbl: ['Đủ răng (loại 1)', 'Mất 1–2 răng, nhai >90% (loại 2)', 'Nhai 81–90% (loại 3)', 'Nhai 61–80% (loại 4)', 'Nhai <61% (loại 5)'][oi] };
+    }
+    function toggleTooth(i) { miss[i] = !miss[i]; renderPL(3); }
+    function applyChew() {
+        const sel = document.querySelector('.kk-sel[data-g="rhm"][data-i="1"]'), c = chewInfo();
+        if (sel) { sel.value = c.oi; calcAll(); toast('Đã áp dụng vào mục 24: ' + c.lbl); closePL(); }
+    }
+    const row = (cells, tag = 'td') => '<tr>' + cells.map(c => `<${tag} style="border:1px solid var(--border);padding:6px 8px;text-align:center">${c}</${tag}>`).join('') + '</tr>';
+    function renderPL(n) {
+        let h = '';
+        if (n === 3) {
+            const c = chewInfo();
+            h = `<h3>Phụ lục 3: Phân loại mất sức nhai</h3><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px">
+            ${row(['Hàm trên · số răng', ...TEETH], 'th')}${row(['Sức nhai %', ...PCT_UP])}${row(['Hàm dưới · số răng', ...TEETH], 'th')}${row(['Sức nhai %', ...PCT_LO])}</table></div>
+            <p class="hint">Mỗi hàm tổng 50%, hai hàm 100%. Theo Phụ lục 1: mất 1 răng coi như mất cả răng cùng số ở hàm đối diện. Bấm các răng bị mất bên dưới (chọn 1 vị trí là tính cả cặp):</p>
+            <div style="display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:8px 0">${TEETH.map((t, i) => `<button type="button" onclick="toggleTooth(${i})" style="padding:8px 0;border:2px solid var(--border);border-radius:8px;font-weight:800;cursor:pointer;background:${miss[i] ? '#dc2626' : 'var(--card-bg)'};color:${miss[i] ? '#fff' : 'var(--text-main)'}">${t}</button>`).join('')}</div>
+            <div style="font-size:18px;font-weight:800">Sức nhai còn lại: ${c.left}% → ${c.lbl}</div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-x" style="background:#16a34a" onclick="applyChew()">✔ Áp dụng vào mục 24 (RHM)</button><button type="button" class="btn-x" style="background:#64748b" onclick="miss.fill(false);renderPL(3)">Làm lại</button></div>`;
+        } else {
+            h = `<h3>Phụ lục 5: Đánh giá chức năng vận động (góc bình thường)</h3><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px">
+            ${row(['Khớp', 'Chức năng', 'Bình thường'], 'th')}
+            ${[['Vai', 'Đưa ra trước', '185°'], ['', 'Đưa ngang', '185°'], ['', 'Duỗi ra sau', '40°'], ['', 'Quay', '360°'], ['Khuỷu', 'Gấp', '135°'], ['Cổ tay', 'Gấp', '62°'], ['', 'Ngửa', '50°'], ['', 'Khép', '40°'], ['', 'Dạng', '30°'], ['Háng', 'Gấp', '125°'], ['', 'Duỗi', '40°'], ['', 'Xoay ngoài', '40°'], ['', 'Xoay trong', '35°'], ['', 'Khép', '35°'], ['', 'Dạng', '90°'], ['Gối', 'Gấp', '125°'], ['Cổ chân', 'Gấp', '45°'], ['', 'Duỗi', '35°'], ['', 'Xoay ngoài', '45°'], ['', 'Xoay trong', '30°']].map(r => row(r)).join('')}</table></div>
+            <p class="hint">Dùng cho chỉ tiêu 66.4 (cứng, dính khớp). Số liệu cổ tay trong bản PDF bị mất ký hiệu độ (ghi 620/500/400/300), đang hiểu là 62°/50°/40°/30°, nên đối chiếu bản gốc.</p>`;
+        }
+        document.getElementById('pl-body').innerHTML = h;
+    }
+    function openPL(n) { renderPL(n); document.getElementById('pl-modal').style.display = 'flex'; }
+    function closePL() { document.getElementById('pl-modal').style.display = 'none'; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePL(); });
+    document.body.insertAdjacentHTML('beforeend', '<div id="pl-modal" onclick="if(event.target===this)closePL()" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px"><div style="background:var(--card-bg);color:var(--text-main);border-radius:16px;max-width:900px;width:100%;max-height:88vh;overflow:auto;padding:18px;position:relative"><button type="button" onclick="closePL()" style="position:absolute;right:12px;top:10px;border:none;background:var(--soft2);color:var(--text-main);border-radius:8px;font-size:18px;padding:4px 10px;cursor:pointer">✖</button><div id="pl-body"></div></div></div>');
+    buildKK();
+
+    // Đổi nền trắng / đen
+    function curTheme() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+    function applyTheme(t) {
+        document.documentElement.dataset.theme = t;
+        document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️ Nền trắng' : '🌙 Nền đen';
+    }
+    function toggleTheme() {
+        const t = curTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(t);
+        try { localStorage.setItem('ksk_theme', t); } catch (e) {}
+    }
+    (() => { let t = null; try { t = localStorage.getItem('ksk_theme'); } catch (e) {} applyTheme(t === 'dark' || t === 'light' ? t : curTheme()); })();
+
+    renderTable();
+    searchICD();
+
+    // Bộ đếm lượt xem (dùng chung, lưu trên máy chủ)
+    (async () => {
+        try {
+            const db = await Promise.race([claude.use("db"), new Promise(r => setTimeout(() => r(null), 10000))]);
+            if (!db) return;
+            const ref = db.doc("stats/views");
+            const snap = await ref.get();
+            let n = snap.exists ? (Number(snap.data().count) || 0) : 0;
+            const show = v => { document.getElementById('views-n').textContent = v.toLocaleString('vi-VN'); document.getElementById('views').hidden = false; };
+            show(n);
+            if (snap.metadata && snap.metadata.fromCache) return;
+            let counted = false;
+            try { counted = sessionStorage.getItem('ksk_viewed') === '1'; } catch (e) {}
+            if (counted) return;
+            try {
+                await ref.set({ count: n + 1 });
+                show(n + 1);
+                try { sessionStorage.setItem('ksk_viewed', '1'); } catch (e) {}
+            } catch (e) { /* người xem không có quyền ghi: chỉ hiển thị số hiện tại */ }
+        } catch (e) {}
+    })();
+</script>
+</body>
+</html>

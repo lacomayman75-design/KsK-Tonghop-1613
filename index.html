@@ -141,8 +141,15 @@
                     <input type="number" id="pulse" placeholder="72" oninput="calcAll()">
                 </div>
             </div>
-            <div class="note-text" id="detail-tuanhoan">Tự chia nhóm: Dưới 30t & Từ 30t trở lên (HATT >140 hoặc HATTr >90: Theo dõi I10).</div>
+
+
+<div class="note-text" id="detail-tuanhoan">Tự chia nhóm: Dưới 30t & Từ 30t trở lên (HATT >=140 hoặc HATTr >=90: Theo dõi I10).</div>
+
+
         </div>
+
+
+
 
         <!-- KHUNG 5: KHÁM MẮT -->
         <div class="section-box">
@@ -235,7 +242,12 @@
         <div class="section-box">
             <div class="section-title">
                 <span>🔍 Tra cứu mã ICD-10</span>
-                <a href="https://dulieuphapluat.vn" target="_blank" rel="noopener" class="btn-medinet" style="background:#e0f2fe;color:#0369a1;box-shadow:none;">↗ Cổng tra cứu đầy đủ</a>
+             
+<a href="https://dulieuphapluat.vn/cong-cu/tra-cuu-ma-benh-icd.html" target="_blank" rel="noopener noreferrer">
+    ↗ Cổng tra cứu đầy đủ
+</a>
+
+
             </div>
             <div class="search-bar">
                 <input type="text" id="icd-search-input" placeholder="Gõ tên bệnh hoặc mã ICD (I10, béo phì, cận thị, sâu răng...)" oninput="searchICD()" onkeydown="if(event.key==='Enter')openGoogle()">
@@ -368,7 +380,7 @@
     function gradeTuanHoan(sbp, dbp, pulse, age) {
         let gHA = 0, gM = 0, icdHA = '';
         if (sbp && dbp) {
-            if (sbp > 140 || dbp > 90) icdHA = 'Theo dõi I10';
+            if (sbp >= 140 || dbp >= 90) icdHA = 'Theo dõi I10';
             if (age < 30) {
                 let gS = sbp < 100 || sbp > 140 ? 4 : sbp >= 136 ? 3 : sbp >= 126 ? 2 : 1;
                 let gD = dbp < 60 || dbp > 95 ? 4 : dbp >= 90 ? 3 : (dbp < 65 || dbp > 85) ? 2 : 1;

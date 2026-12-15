@@ -170,11 +170,11 @@
                     <label>Tình trạng kính</label>
                     <select id="has-glasses" onchange="calcAll()" style="font-size:16px;">
                         <option value="no">Không kính</option>
-                        <option value="yes">Có kính (-1 bậc, H57.2)</option>
+                        <option value="yes">Có kính (-1 bậc, H52.7)</option>
                     </select>
                 </div>
             </div>
-            <div class="note-text" id="detail-mat">Tính theo tổng thị lực 2 mắt (có kính hạ 1 bậc, xuất mã H57.2).</div>
+            <div class="note-text" id="detail-mat">Tính theo tổng thị lực 2 mắt (có kính hạ 1 bậc, xuất mã H52.7).</div>
         </div>
 
         <div id="kk-box"></div>
@@ -238,21 +238,34 @@
             </div>
         </div>
 
+
+
         <!-- TRA CỨU ICD-10 + GOOGLE -->
         <div class="section-box">
             <div class="section-title">
                 <span>🔍 Tra cứu mã ICD-10</span>
-             
-<a href="https://dulieuphapluat.vn/cong-cu/tra-cuu-ma-benh-icd.html" target="_blank" rel="noopener noreferrer">
-    ↗ Cổng tra cứu đầy đủ
-</a>
-
-
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <a href="https://tracuu-icd10.web.app/" target="_blank" rel="noopener noreferrer" class="btn-medinet" style="background:#0284c7;">
+                        🔍 Tìm ICD 2026
+                    </a>
+                    <a href="https://dulieuphapluat.vn" target="_blank" rel="noopener noreferrer" style="font-size:14px; font-weight:700; color:var(--primary); text-decoration:none;">
+                        ↗ Cổng tra cứu đầy đủ
+                    </a>
+                </div>
             </div>
             <div class="search-bar">
                 <input type="text" id="icd-search-input" placeholder="Gõ tên bệnh hoặc mã ICD (I10, béo phì, cận thị, sâu răng...)" oninput="searchICD()" onkeydown="if(event.key==='Enter')openGoogle()">
-                <a id="g-btn" class="btn-google" href="https://www.google.com/search?q=ICD-10" target="_blank" rel="noopener noreferrer" onclick="if(!document.getElementById('icd-search-input').value.trim()){event.preventDefault();toast('Gõ từ khóa hoặc mã bệnh trước khi tìm trên Google');}">🔎 Tìm trên Google</a>
+                <a id="g-btn" class="btn-google" href="https://google.com" target="_blank" rel="noopener noreferrer" onclick="if(!document.getElementById('icd-search-input').value.trim()){event.preventDefault();toast('Gõ từ khóa hoặc mã bệnh trước khi tìm trên Google');}">🔎 Tìm trên Google</a>
                 <button type="button" class="btn-clear" onclick="document.getElementById('icd-search-input').value='';searchICD();">Xóa</button>
+            </div>
+            <div class="hint">Gõ để lọc danh mục nhanh bên dưới. Nhấn Enter hoặc nút Google để tìm rộng hơn (tự thêm "ICD-10" vào từ khóa).</div>
+            <div class="icd-results" id="icd-search-results"></div>
+        </div>
+
+
+
+
+
             </div>
             <div class="hint">Gõ để lọc danh mục nhanh bên dưới. Nhấn Enter hoặc nút Google để tìm rộng hơn (tự thêm "ICD-10" vào từ khóa).</div>
             <div class="icd-results" id="icd-search-results"></div>
